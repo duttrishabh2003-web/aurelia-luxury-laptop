@@ -33,7 +33,36 @@
         .hero-laptop {
             filter: drop-shadow(0 25px 50px rgba(0, 0, 0, 0.5));
         }
+        .media-failed {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 12rem;
+            border: 1px dashed rgba(255, 255, 255, 0.25);
+            border-radius: 1.5rem;
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            background: #111;
+        }
     </style>
+    <script>
+        // Defined before any markup so images that fail early are still reported.
+        window.aureliaMediaError = function (img) {
+            if (!img || img.dataset.mediaFailed === 'true') return;
+            img.dataset.mediaFailed = 'true';
+            const label = img.getAttribute('alt') || 'Image';
+            const placeholder = document.createElement('div');
+            placeholder.className = img.className + ' media-failed';
+            if (img.id) placeholder.id = img.id;
+            placeholder.setAttribute('role', 'img');
+            placeholder.setAttribute('aria-label', label + ' (image unavailable)');
+            placeholder.textContent = label;
+            if (img.parentNode) img.parentNode.replaceChild(placeholder, img);
+            console.error('[AURELIA] Failed to load image: ' + img.getAttribute('src'));
+        };
+    </script>
 </head>
 <body class="bg-[#0A0A0A] text-white overflow-x-hidden">
     <!-- Navbar -->
@@ -51,7 +80,7 @@
                 <a href="#technology" class="hover:text-[#C5B5A3] transition-colors">Technology</a>
                 <a href="#about" class="hover:text-[#C5B5A3] transition-colors">About</a>
             </div>
-            <button onclick="document.getElementById('collection').scrollIntoView({behavior: 'smooth'})" 
+            <button onclick="aureliaScrollTo('collection')" 
                     class="px-6 py-2.5 bg-white text-black rounded-full text-sm font-semibold hover:bg-[#C5B5A3] transition-all">
                 EXPLORE
             </button>
@@ -71,7 +100,7 @@
                 <p id="subtag" class="text-xl max-w-md text-gray-300 opacity-0">ULTRA-THIN. ULTRA-POWERFUL.</p>
                 
                 <div class="flex gap-4 pt-8">
-                    <button onclick="document.getElementById('collection').scrollIntoView({behavior: 'smooth'})"
+                    <button onclick="aureliaScrollTo('collection')"
                             class="px-10 py-4 bg-white text-black rounded-2xl font-semibold text-lg hover:scale-105 transition-all duration-300 flex items-center gap-3">
                         EXPLORE COLLECTION
                         <i class="fas fa-arrow-right"></i>
@@ -86,6 +115,7 @@
             <div class="relative flex justify-center">
                 <img id="hero-laptop" src="hero-laptop.png" 
                      alt="AURELIA Laptop" 
+                     onerror="aureliaMediaError(this)"
                      class="hero-laptop laptop-float w-full max-w-[520px] h-auto rounded-3xl">
             </div>
         </div>
@@ -114,6 +144,7 @@
                     <div class="h-80 flex items-center justify-center p-8 bg-[#111] relative">
                         <img src="collection-laptops.png" 
                              alt="Midnight Black" 
+                             onerror="aureliaMediaError(this)"
                              class="w-full h-auto transition-all group-hover:scale-110 duration-700">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
                     </div>
@@ -131,6 +162,7 @@
                     <div class="h-80 flex items-center justify-center p-8 bg-[#111] relative">
                         <img src="collection-laptops.png" 
                              alt="Lunar Silver" 
+                             onerror="aureliaMediaError(this)"
                              class="w-full h-auto transition-all group-hover:scale-110 duration-700 grayscale-[0.3]">
                     </div>
                     <div class="p-8">
@@ -143,6 +175,7 @@
                     <div class="h-80 flex items-center justify-center p-8 bg-[#111] relative">
                         <img src="collection-laptops.png" 
                              alt="Solar Gold" 
+                             onerror="aureliaMediaError(this)"
                              class="w-full h-auto transition-all group-hover:scale-110 duration-700" style="filter: sepia(0.4) hue-rotate(30deg);">
                     </div>
                     <div class="p-8">
@@ -155,6 +188,7 @@
                     <div class="h-80 flex items-center justify-center p-8 bg-[#111] relative">
                         <img src="collection-laptops.png" 
                              alt="Astral Blue" 
+                             onerror="aureliaMediaError(this)"
                              class="w-full h-auto transition-all group-hover:scale-110 duration-700" style="filter: hue-rotate(210deg) saturate(1.2);">
                     </div>
                     <div class="p-8">
@@ -225,72 +259,167 @@
     </footer>
 
     <script>
-        gsap.registerPlugin(ScrollTrigger);
+        (function () {
+            'use strict';
 
-        function createStars() {
-            const starsContainer = document.getElementById('stars');
-            for (let i = 0; i < 300; i++) {
-                const star = document.createElement('div');
-                star.className = 'star';
-                const size = Math.random() * 3 + 1;
-                star.style.width = `${size}px`;
-                star.style.height = `${size}px`;
-                star.style.left = `${Math.random() * 100}%`;
-                star.style.top = `${Math.random() * 100}%`;
-                star.style.animationDelay = `-${Math.random() * 4}s`;
-                starsContainer.appendChild(star);
+            const HERO_REVEAL = ['#logo-symbol', '#brand-name', '#tagline', '#subtag'];
+
+            function report(context, error) {
+                if (arguments.length > 1) {
+                    console.error(`[AURELIA] ${context}`, error);
+                } else {
+                    console.error(`[AURELIA] ${context}`);
+                }
             }
-        }
 
-        window.onload = function() {
-            createStars();
-            
-            gsap.to("#navbar", {
-                backgroundColor: "rgba(10,10,10,0.95)",
-                backdropFilter: "blur(12px)",
-                scrollTrigger: {
-                    trigger: "body",
-                    start: "top top",
-                    end: "top+=300",
-                    scrub: true
+            // Runs a step in isolation so one failure cannot abort the remaining steps.
+            function step(context, fn) {
+                try {
+                    fn();
+                } catch (error) {
+                    report(context, error);
                 }
-            });
+            }
 
-            gsap.from("#logo-symbol", { opacity: 0, y: 50, duration: 1.2, delay: 0.5 });
-            gsap.from("#brand-name", { opacity: 0, y: 80, duration: 1.4, delay: 0.8 });
-            gsap.from("#tagline", { opacity: 0, y: 60, duration: 1, delay: 1.2 });
-            gsap.from("#subtag", { opacity: 0, duration: 1, delay: 1.5 });
-
-            gsap.to("#hero-laptop", {
-                y: -30,
-                rotation: 8,
-                duration: 8,
-                repeat: -1,
-                yoyo: true,
-                ease: "sine.inOut"
-            });
-
-            gsap.from(".group", {
-                opacity: 0,
-                y: 100,
-                stagger: 0.15,
-                duration: 1,
-                scrollTrigger: {
-                    trigger: "#collection",
-                    start: "top 70%"
-                }
-            });
-
-            gsap.utils.toArray(".feature-card").forEach((card, i) => {
-                gsap.from(card, {
-                    opacity: 0,
-                    y: 60,
-                    duration: 0.8,
-                    delay: i * 0.1,
-                    scrollTrigger: { trigger: card, start: "top 85%" }
+            function revealHeroContent() {
+                HERO_REVEAL.forEach(selector => {
+                    const el = document.querySelector(selector);
+                    if (!el) {
+                        report(`Hero element ${selector} is missing from the document`);
+                        return;
+                    }
+                    el.classList.remove('opacity-0');
+                    el.style.opacity = '1';
                 });
+            }
+
+            function createStars() {
+                const starsContainer = document.getElementById('stars');
+                if (!starsContainer) {
+                    throw new Error('Starfield container #stars is missing from the document');
+                }
+                const fragment = document.createDocumentFragment();
+                for (let i = 0; i < 300; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    const size = Math.random() * 3 + 1;
+                    star.style.width = `${size}px`;
+                    star.style.height = `${size}px`;
+                    star.style.left = `${Math.random() * 100}%`;
+                    star.style.top = `${Math.random() * 100}%`;
+                    star.style.animationDelay = `-${Math.random() * 4}s`;
+                    fragment.appendChild(star);
+                }
+                starsContainer.appendChild(fragment);
+            }
+
+            function reportBrokenImages() {
+                document.querySelectorAll('img').forEach(img => {
+                    if (img.complete && img.naturalWidth === 0) {
+                        window.aureliaMediaError(img);
+                    }
+                });
+            }
+
+            function runAnimations() {
+                step('Navbar scroll animation failed', () => {
+                    gsap.to('#navbar', {
+                        backgroundColor: 'rgba(10,10,10,0.95)',
+                        backdropFilter: 'blur(12px)',
+                        scrollTrigger: { trigger: 'body', start: 'top top', end: 'top+=300', scrub: true }
+                    });
+                });
+
+                step('Hero intro animation failed', () => {
+                    const intro = [
+                        ['#logo-symbol', { y: 50, duration: 1.2, delay: 0.5 }],
+                        ['#brand-name', { y: 80, duration: 1.4, delay: 0.8 }],
+                        ['#tagline', { y: 60, duration: 1, delay: 1.2 }],
+                        ['#subtag', { duration: 1, delay: 1.5 }]
+                    ];
+                    intro.forEach(([selector, vars]) => {
+                        const el = document.querySelector(selector);
+                        if (!el) {
+                            report(`Hero element ${selector} is missing from the document`);
+                            return;
+                        }
+                        el.classList.remove('opacity-0');
+                        gsap.fromTo(el, { opacity: 0 }, Object.assign({ opacity: 1 }, vars));
+                    });
+                });
+
+                step('Hero laptop float animation failed', () => {
+                    const laptop = document.getElementById('hero-laptop');
+                    if (!laptop) return;
+                    gsap.to(laptop, { y: -30, rotation: 8, duration: 8, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+                });
+
+                step('Collection reveal animation failed', () => {
+                    gsap.from('.group', {
+                        opacity: 0,
+                        y: 100,
+                        stagger: 0.15,
+                        duration: 1,
+                        scrollTrigger: { trigger: '#collection', start: 'top 70%' }
+                    });
+                });
+
+                step('Feature card animations failed', () => {
+                    gsap.utils.toArray('.feature-card').forEach((card, i) => {
+                        gsap.from(card, {
+                            opacity: 0,
+                            y: 60,
+                            duration: 0.8,
+                            delay: i * 0.1,
+                            scrollTrigger: { trigger: card, start: 'top 85%' }
+                        });
+                    });
+                });
+            }
+
+            // Fails loudly instead of throwing an uncaught TypeError from an inline handler.
+            window.aureliaScrollTo = function (id) {
+                const target = document.getElementById(id);
+                if (!target) {
+                    report(`Cannot scroll to #${id}: section not found`);
+                    return false;
+                }
+                target.scrollIntoView({ behavior: 'smooth' });
+                return true;
+            };
+
+            window.addEventListener('error', event => {
+                report('Uncaught error', event.error || event.message);
             });
-        };
+            window.addEventListener('unhandledrejection', event => {
+                report('Unhandled promise rejection', event.reason);
+            });
+
+            window.addEventListener('load', function () {
+                step('Starfield generation failed', createStars);
+                step('Broken image detection failed', reportBrokenImages);
+
+                const gsapReady = typeof gsap !== 'undefined';
+                const scrollTriggerReady = gsapReady && typeof ScrollTrigger !== 'undefined';
+
+                if (!gsapReady || !scrollTriggerReady) {
+                    report(
+                        'Animation library unavailable, rendering static content',
+                        new Error(gsapReady ? 'ScrollTrigger failed to load' : 'GSAP failed to load')
+                    );
+                    revealHeroContent();
+                    return;
+                }
+
+                try {
+                    gsap.registerPlugin(ScrollTrigger);
+                    runAnimations();
+                } catch (error) {
+                    report('Animation setup failed, rendering static content', error);
+                    revealHeroContent();
+                }
+            });
+        })();
     </script>
 </body>
 </html>
