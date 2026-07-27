@@ -8,32 +8,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap');
-        body { font-family: 'Inter', system_ui, sans-serif; }
-        .logo-font { font-family: 'Playfair Display', serif; }
-        .starfield {
-            background: radial-gradient(circle at center, #1a1a2e 0%, #0a0a0a 100%);
-            position: relative;
-            overflow: hidden;
-        }
-        .star {
-            position: absolute;
-            background: white;
-            border-radius: 50%;
-            animation: twinkle 4s infinite alternate;
-        }
-        @keyframes twinkle {
-            0% { opacity: 0.3; }
-            100% { opacity: 1; }
-        }
-        .laptop-float {
-            transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
-        }
-        .hero-laptop {
-            filter: drop-shadow(0 25px 50px rgba(0, 0, 0, 0.5));
-        }
-    </style>
+    <link rel="stylesheet" href="assets/styles.css">
+    <script src="assets/site.js" defer></script>
 </head>
 <body class="bg-[#0A0A0A] text-white overflow-x-hidden">
     <!-- Navbar -->
@@ -45,13 +21,8 @@
                 </div>
                 <span class="logo-font text-2xl tracking-widest">AURELIA</span>
             </div>
-            <div class="hidden md:flex space-x-8 text-sm font-medium">
-                <a href="#collection" class="hover:text-[#C5B5A3] transition-colors">Collection</a>
-                <a href="#features" class="hover:text-[#C5B5A3] transition-colors">Features</a>
-                <a href="#technology" class="hover:text-[#C5B5A3] transition-colors">Technology</a>
-                <a href="#about" class="hover:text-[#C5B5A3] transition-colors">About</a>
-            </div>
-            <button onclick="document.getElementById('collection').scrollIntoView({behavior: 'smooth'})" 
+            <div id="nav-links" class="hidden md:flex space-x-8 text-sm font-medium"></div>
+            <button onclick="scrollToSection('collection')"
                     class="px-6 py-2.5 bg-white text-black rounded-full text-sm font-semibold hover:bg-[#C5B5A3] transition-all">
                 EXPLORE
             </button>
@@ -64,14 +35,14 @@
         <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center pt-20">
             <div class="space-y-8">
                 <div class="flex items-center gap-4">
-                    <div id="logo-symbol" class="text-8xl opacity-0">△</div>
+                    <div id="logo-symbol" class="text-8xl">△</div>
                 </div>
-                <h1 id="brand-name" class="logo-font text-[5.5rem] leading-none tracking-tighter opacity-0">AURELIA</h1>
-                <p id="tagline" class="text-3xl text-[#C5B5A3] font-light opacity-0">LESS IS EVERYTHING.</p>
-                <p id="subtag" class="text-xl max-w-md text-gray-300 opacity-0">ULTRA-THIN. ULTRA-POWERFUL.</p>
-                
+                <h1 id="brand-name" class="logo-font text-[5.5rem] leading-none tracking-tighter">AURELIA</h1>
+                <p id="tagline" class="text-3xl text-[#C5B5A3] font-light">LESS IS EVERYTHING.</p>
+                <p id="subtag" class="text-xl max-w-md text-gray-300">ULTRA-THIN. ULTRA-POWERFUL.</p>
+
                 <div class="flex gap-4 pt-8">
-                    <button onclick="document.getElementById('collection').scrollIntoView({behavior: 'smooth'})"
+                    <button onclick="scrollToSection('collection')"
                             class="px-10 py-4 bg-white text-black rounded-2xl font-semibold text-lg hover:scale-105 transition-all duration-300 flex items-center gap-3">
                         EXPLORE COLLECTION
                         <i class="fas fa-arrow-right"></i>
@@ -81,19 +52,19 @@
                     </button>
                 </div>
             </div>
-            
+
             <!-- Hero Laptop -->
             <div class="relative flex justify-center">
-                <img id="hero-laptop" src="hero-laptop.png" 
-                     alt="AURELIA Laptop" 
+                <img id="hero-laptop" src="hero-laptop.png"
+                     alt="AURELIA Laptop"
                      class="hero-laptop laptop-float w-full max-w-[520px] h-auto rounded-3xl">
             </div>
         </div>
-        
+
         <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 text-xs tracking-[4px] opacity-60">
             SCROLL TO DISCOVER
         </div>
-        
+
         <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
     </section>
 
@@ -108,62 +79,9 @@
                 </div>
                 <h2 class="logo-font text-6xl mt-4">CHOOSE YOUR AURELIA</h2>
             </div>
-            
-            <div class="grid md:grid-cols-4 gap-8">
-                <div class="group relative bg-zinc-950 rounded-3xl overflow-hidden">
-                    <div class="h-80 flex items-center justify-center p-8 bg-[#111] relative">
-                        <img src="collection-laptops.png" 
-                             alt="Midnight Black" 
-                             class="w-full h-auto transition-all group-hover:scale-110 duration-700">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
-                    </div>
-                    <div class="p-8">
-                        <div class="text-sm text-gray-400">MIDNIGHT BLACK</div>
-                        <div class="text-2xl mt-1">Aether Pro</div>
-                        <div class="mt-6 grid grid-cols-2 gap-4 text-sm">
-                            <div>Ultra-thin 12.8mm</div>
-                            <div>18hr Battery</div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="group relative bg-zinc-950 rounded-3xl overflow-hidden">
-                    <div class="h-80 flex items-center justify-center p-8 bg-[#111] relative">
-                        <img src="collection-laptops.png" 
-                             alt="Lunar Silver" 
-                             class="w-full h-auto transition-all group-hover:scale-110 duration-700 grayscale-[0.3]">
-                    </div>
-                    <div class="p-8">
-                        <div class="text-sm text-gray-400">LUNAR SILVER</div>
-                        <div class="text-2xl mt-1">Aether Pro</div>
-                    </div>
-                </div>
-                
-                <div class="group relative bg-zinc-950 rounded-3xl overflow-hidden">
-                    <div class="h-80 flex items-center justify-center p-8 bg-[#111] relative">
-                        <img src="collection-laptops.png" 
-                             alt="Solar Gold" 
-                             class="w-full h-auto transition-all group-hover:scale-110 duration-700" style="filter: sepia(0.4) hue-rotate(30deg);">
-                    </div>
-                    <div class="p-8">
-                        <div class="text-sm text-amber-300">SOLAR GOLD</div>
-                        <div class="text-2xl mt-1">Aether Pro</div>
-                    </div>
-                </div>
-                
-                <div class="group relative bg-zinc-950 rounded-3xl overflow-hidden">
-                    <div class="h-80 flex items-center justify-center p-8 bg-[#111] relative">
-                        <img src="collection-laptops.png" 
-                             alt="Astral Blue" 
-                             class="w-full h-auto transition-all group-hover:scale-110 duration-700" style="filter: hue-rotate(210deg) saturate(1.2);">
-                    </div>
-                    <div class="p-8">
-                        <div class="text-sm text-blue-300">ASTRAL BLUE</div>
-                        <div class="text-2xl mt-1">Aether Pro</div>
-                    </div>
-                </div>
-            </div>
-            
+
+            <div id="collection-grid" class="grid md:grid-cols-4 gap-8"></div>
+
             <div class="text-center mt-16">
                 <button class="px-12 py-5 border border-white/50 hover:border-white rounded-full text-lg font-medium transition-all">
                     EXPLORE THE FULL COLLECTION
@@ -175,36 +93,7 @@
     <!-- Features -->
     <section id="features" class="py-24 bg-black">
         <div class="max-w-7xl mx-auto px-6">
-            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-                <div class="feature-card p-8 border border-white/10 rounded-3xl hover:border-white/30 transition-all group">
-                    <div class="w-12 h-12 flex items-center justify-center bg-white/10 rounded-2xl mb-8 group-hover:rotate-12 transition-transform">
-                        🪶
-                    </div>
-                    <h3 class="text-2xl font-semibold mb-3">Ultra-Thin Design</h3>
-                    <p class="text-gray-400">12.8mm chassis crafted from aerospace-grade aluminum.</p>
-                </div>
-                <div class="feature-card p-8 border border-white/10 rounded-3xl hover:border-white/30 transition-all group">
-                    <div class="w-12 h-12 flex items-center justify-center bg-white/10 rounded-2xl mb-8 group-hover:rotate-12 transition-transform">
-                        🔋
-                    </div>
-                    <h3 class="text-2xl font-semibold mb-3">All-Day Battery</h3>
-                    <p class="text-gray-400">Up to 20 hours of continuous use.</p>
-                </div>
-                <div class="feature-card p-8 border border-white/10 rounded-3xl hover:border-white/30 transition-all group">
-                    <div class="w-12 h-12 flex items-center justify-center bg-white/10 rounded-2xl mb-8 group-hover:rotate-12 transition-transform">
-                        ⚡
-                    </div>
-                    <h3 class="text-2xl font-semibold mb-3">Peak Performance</h3>
-                    <p class="text-gray-400">Next-gen silicon for effortless multitasking.</p>
-                </div>
-                <div class="feature-card p-8 border border-white/10 rounded-3xl hover:border-white/30 transition-all group">
-                    <div class="w-12 h-12 flex items-center justify-center bg-white/10 rounded-2xl mb-8 group-hover:rotate-12 transition-transform">
-                        💎
-                    </div>
-                    <h3 class="text-2xl font-semibold mb-3">Premium Craftsmanship</h3>
-                    <p class="text-gray-400">Meticulous attention to every detail.</p>
-                </div>
-            </div>
+            <div id="features-grid" class="grid md:grid-cols-2 lg:grid-cols-4 gap-8"></div>
         </div>
     </section>
 
@@ -214,7 +103,6 @@
             <div class="text-center mb-16">
                 <h2 class="logo-font text-6xl">ENGINEERED FOR EXCELLENCE</h2>
             </div>
-            <!-- Add more content as needed -->
         </div>
     </section>
 
@@ -223,74 +111,5 @@
             <p>© 2026 AURELIA. DESIGNED TO INSPIRE. BUILT TO PERFORM.</p>
         </div>
     </footer>
-
-    <script>
-        gsap.registerPlugin(ScrollTrigger);
-
-        function createStars() {
-            const starsContainer = document.getElementById('stars');
-            for (let i = 0; i < 300; i++) {
-                const star = document.createElement('div');
-                star.className = 'star';
-                const size = Math.random() * 3 + 1;
-                star.style.width = `${size}px`;
-                star.style.height = `${size}px`;
-                star.style.left = `${Math.random() * 100}%`;
-                star.style.top = `${Math.random() * 100}%`;
-                star.style.animationDelay = `-${Math.random() * 4}s`;
-                starsContainer.appendChild(star);
-            }
-        }
-
-        window.onload = function() {
-            createStars();
-            
-            gsap.to("#navbar", {
-                backgroundColor: "rgba(10,10,10,0.95)",
-                backdropFilter: "blur(12px)",
-                scrollTrigger: {
-                    trigger: "body",
-                    start: "top top",
-                    end: "top+=300",
-                    scrub: true
-                }
-            });
-
-            gsap.from("#logo-symbol", { opacity: 0, y: 50, duration: 1.2, delay: 0.5 });
-            gsap.from("#brand-name", { opacity: 0, y: 80, duration: 1.4, delay: 0.8 });
-            gsap.from("#tagline", { opacity: 0, y: 60, duration: 1, delay: 1.2 });
-            gsap.from("#subtag", { opacity: 0, duration: 1, delay: 1.5 });
-
-            gsap.to("#hero-laptop", {
-                y: -30,
-                rotation: 8,
-                duration: 8,
-                repeat: -1,
-                yoyo: true,
-                ease: "sine.inOut"
-            });
-
-            gsap.from(".group", {
-                opacity: 0,
-                y: 100,
-                stagger: 0.15,
-                duration: 1,
-                scrollTrigger: {
-                    trigger: "#collection",
-                    start: "top 70%"
-                }
-            });
-
-            gsap.utils.toArray(".feature-card").forEach((card, i) => {
-                gsap.from(card, {
-                    opacity: 0,
-                    y: 60,
-                    duration: 0.8,
-                    delay: i * 0.1,
-                    scrollTrigger: { trigger: card, start: "top 85%" }
-                });
-            });
-        };
-    </script>
 </body>
 </html>
